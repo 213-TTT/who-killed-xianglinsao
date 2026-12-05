@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>谁杀了祥林嫂 · C 暗夜剧场风</title>
+<style>
+:root{--black:#0A0A0A;--white:#FFFFFF;--red:#C8102E;--serif:"Noto Serif SC","Songti SC","SimSun",serif}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#000;overflow:hidden;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+.deck{width:100vw;height:100vh;display:grid;place-items:center;background:#000}
+.stage{position:relative;width:min(100vw,177.778vh);height:min(100vh,56.25vw);background:var(--black);overflow:hidden;container-type:size}
+.slide{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translateX(2.2cqw) scale(.985);transition:opacity .6s ease,transform .7s cubic-bezier(.22,.61,.36,1)}
+.slide.on{opacity:1;pointer-events:auto;transform:none}
+.frame{position:absolute;inset:2.2cqw;border:1px solid var(--red);opacity:.55}
+.tag{position:absolute;left:5.5cqw;top:7cqh;background:var(--red);color:var(--white);font-size:1.2cqw;letter-spacing:.16em;padding:.55cqw 1.1cqw;font-weight:500}
+.copy{position:absolute;left:7cqw;top:22cqh;width:53cqw;z-index:2}
+.copy h1{font-size:3.45cqw;line-height:1.28;letter-spacing:.08em;color:var(--red);font-weight:500}
+.copy h1.big{font-size:4.5cqw}
+.copy .sub{font-size:1.9cqw;line-height:1.6;color:var(--white);margin-top:1.8cqh;letter-spacing:.04em}
+.points{margin-top:3.4cqh;border-left:2px solid var(--red);padding-left:1.5cqw}
+.points p{font-size:1.55cqw;line-height:1.95;color:var(--white);letter-spacing:.03em}
+.verdict{display:inline-block;margin-top:3.2cqh;border:1px solid var(--red);color:var(--red);font-size:1.75cqw;letter-spacing:.22em;padding:.7cqw 1.6cqw}
+.quote{position:absolute;left:7cqw;bottom:12.5cqh;max-width:42cqw;padding-left:1.3cqw;border-left:2px solid var(--red);z-index:2}
+.quote p{font-family:var(--serif);font-size:1.32cqw;line-height:1.85;color:var(--white);opacity:.9;letter-spacing:.02em}
+.quote cite{display:block;font-style:normal;font-size:.88cqw;color:var(--red);margin-top:.7cqh;letter-spacing:.14em;opacity:.9}
+.spot{position:absolute;width:36%;aspect-ratio:1;border-radius:50%;background:var(--white);border:2px solid var(--red);transform:scale(.86);opacity:0;transition:transform .85s cubic-bezier(.22,.61,.36,1),opacity .7s ease}
+.slide.on .spot{transform:scale(1);opacity:1}
+.spot svg{position:absolute;inset:12%;width:76%;height:76%}
+.foot{position:absolute;left:5.5cqw;right:5.5cqw;bottom:5.5cqh;display:flex;justify-content:space-between;align-items:center;font-size:1.12cqw;letter-spacing:.1em;color:var(--white);opacity:.72}
+.foot .pn{color:var(--red);font-size:1.4cqw;letter-spacing:.16em;opacity:1}
+.four{position:absolute;left:7cqw;right:7cqw;top:35cqh;display:grid;grid-template-columns:repeat(4,1fr);gap:3cqw;z-index:2}
+.four .unit{text-align:center}
+.four .disc{width:100%;aspect-ratio:1;border-radius:50%;background:var(--white);border:2px solid var(--red);position:relative;margin-bottom:1.6cqh}
+.four .disc svg{position:absolute;inset:14%;width:72%;height:72%}
+.four b{display:block;font-size:1.5cqw;color:var(--white);font-weight:500;letter-spacing:.06em}
+.four span{display:block;font-size:1.18cqw;color:var(--red);letter-spacing:.08em;margin-top:.5cqh}
+.bar{position:absolute;left:0;bottom:0;height:3px;background:var(--red);width:12.5%;transition:width .55s ease;z-index:5}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="s-magpie" viewBox="0 0 200 200">
+<g fill="#0A0A0A" stroke="#0A0A0A">
+<path d="M34 98 L14 76 L19 114 L46 124 Z" stroke="none"/>
+<ellipse cx="92" cy="116" rx="44" ry="26" stroke="none"/>
+<circle cx="132" cy="92" r="17" stroke="none"/>
+<path d="M148 89 L178 96 L148 102 Z" stroke="none"/>
+<rect x="82" y="138" width="5" height="28" stroke="none"/>
+<rect x="104" y="138" width="5" height="28" stroke="none"/>
+<path d="M76 166 L92 166 M100 166 L116 166" fill="none" stroke-width="4"/>
+</g>
+</symbol>
+<symbol id="s-chair" viewBox="0 0 200 200">
+<g fill="#0A0A0A" stroke="#0A0A0A">
+<rect x="76" y="34" width="48" height="74" rx="4" stroke="none"/>
+<path d="M82 34 Q100 22 118 34" fill="none" stroke-width="5"/>
+<rect x="70" y="106" width="60" height="12" rx="2" stroke="none"/>
+<rect x="74" y="118" width="8" height="52" stroke="none"/>
+<rect x="118" y="118" width="8" height="52" stroke="none"/>
+<rect x="74" y="150" width="52" height="6" stroke="none"/>
+</g>
+</symbol>
+<symbol id="s-door" viewBox="0 0 200 200">
+<g fill="#0A0A0A" stroke="#0A0A0A">
+<rect x="26" y="22" width="68" height="156" stroke="none"/>
+<rect x="106" y="22" width="68" height="156" stroke="none"/>
+</g>
+<rect x="96" y="22" width="8" height="156" fill="#C8102E" stroke="none"/>
+<path d="M96 178 L104 178 L122 198 L78 198 Z" fill="#C8102E" stroke="none"/>
+</symbol>
+<symbol id="s-censer" viewBox="0 0 200 200">
+<g fill="#0A0A0A" stroke="#0A0A0A">
+<circle cx="100" cy="62" r="8" stroke="none"/>
+<path d="M60 92 Q100 66 140 92 L136 98 L64 98 Z" stroke="none"/>
+<path d="M64 102 L136 102 L130 144 Q128 152 118 152 L82 152 Q72 152 70 144 Z" stroke="none"/>
+<rect x="56" y="100" width="88" height="6" stroke="none"/>
+<rect x="72" y="150" width="8" height="22" stroke="none"/>
+<rect x="120" y="150" width="8" height="22" stroke="none"/>
+<rect x="95" y="152" width="10" height="20" stroke="none"/>
+</g>
+</symbol>
+<symbol id="s-pen" viewBox="0 0 200 200">
+<g fill="#0A0A0A" stroke="#0A0A0A">
+<rect x="52" y="44" width="96" height="120" rx="3" fill="none" stroke-width="4"/>
+<path d="M64 68 L136 68 M64 86 L136 86 M64 104 L118 104" fill="none" stroke-width="3"/>
+<path d="M118 152 L150 62 L161 66 L129 156 Z" stroke="none"/>
+<path d="M116 152 L129 156 L120 170 Z" stroke="none"/>
+</g>
+</symbol>
+<symbol id="s-threshold" viewBox="0 0 200 200">
+<g fill="#0A0A0A" stroke="#0A0A0A">
+<rect x="28" y="128" width="144" height="16" stroke="none"/>
+<rect x="42" y="58" width="12" height="70" stroke="none"/>
+<rect x="146" y="58" width="12" height="70" stroke="none"/>
+<path d="M84 128 L84 96 Q100 80 116 96 L116 128 Z" stroke="none"/>
+</g>
+</symbol>
+<symbol id="s-snow" viewBox="0 0 200 200">
+<g fill="#0A0A0A" stroke="#0A0A0A">
+<path d="M18 162 Q100 138 182 162" fill="none" stroke-width="4"/>
+<circle cx="56" cy="134" r="5" stroke="none"/><circle cx="78" cy="122" r="5" stroke="none"/>
+<circle cx="100" cy="110" r="5" stroke="none"/><circle cx="124" cy="100" r="5" stroke="none"/>
+<circle cx="146" cy="90" r="5" stroke="none"/>
+</g>
+</symbol>
+</defs>
+</svg>
+
+<div class="deck">
+<div class="stage" id="stage">
+
+<section class="slide on">
+<div class="frame"></div><div class="tag">卷宗</div>
+<div class="copy">
+<h1 class="big">谁杀了祥林嫂</h1>
+<p class="sub">四份证词，一个空着的被告席</p>
+<div class="points"><p>一桩没有被告的旧案，追问从传播链条开始。</p><p>她死在除夕前夜，鲁镇没人报案。</p></div>
+<div class="verdict">谁在转述</div>
+</div>
+<div class="quote"><p>旧历的年底毕竟最像年底，村镇上不必说，就在天空中也显出将到新年的气象来。</p><cite>《祝福》 · 鲁迅</cite></div>
+<div class="spot" style="right:8%;top:20%"><svg viewBox="0 0 200 200"><use href="#s-magpie"/></svg></div>
+<div class="foot"><span>谁杀了祥林嫂 · 四份证词</span><span class="pn">01 / 08</span></div>
+</section>
+
+<section class="slide">
+<div class="frame"></div><div class="tag">目录</div>
+<div class="copy" style="top:15cqh">
+<h1>四份证词</h1>
+<p class="sub">四个叙述者，四种传播动作</p>
+</div>
+<div class="four">
+<div class="unit"><div class="disc"><svg viewBox="0 0 200 200"><use href="#s-magpie"/></svg></div><b>证词一 鲁镇</b><span>流言与议程</span></div>
+<div class="unit"><div class="disc"><svg viewBox="0 0 200 200"><use href="#s-censer"/></svg></div><b>证词二 柳妈</b><span>框架植入</span></div>
+<div class="unit"><div class="disc"><svg viewBox="0 0 200 200"><use href="#s-threshold"/></svg></div><b>证词三 四婶</b><span>标签与把关</span></div>
+<div class="unit"><div class="disc"><svg viewBox="0 0 200 200"><use href="#s-pen"/></svg></div><b>证词四 我</b><span>信源回避</span></div>
+</div>
+<div class="quote" style="bottom:13.5cqh"><p>大家仍然叫她祥林嫂。</p><cite>《祝福》 · 鲁迅</cite></div>
+<div class="foot"><span>谁杀了祥林嫂 · 四份证词</span><span class="pn">02 / 08</span></div>
+</section>
+
+<section class="slide">
+<div class="frame"></div><div class="tag">引子</div>
+<div class="copy">
+<h1>除夕前夜，鲁镇少了一个人</h1>
+<p class="sub">案子发生时，传播已经先走完了一轮</p>
+<div class="points"><p>无人报案，无人追问。</p><p>雪盖住了脚印，闲话盖住了人。</p></div>
+<div class="verdict">无人报案</div>
+</div>
+<div class="quote"><p>“什么时候死的？”<br>“什么时候？——昨天夜里，或者就是今天罢。——我说不清。”</p><cite>《祝福》 · 鲁迅</cite></div>
+<div class="spot" style="right:9%;top:19%;width:33%"><svg viewBox="0 0 200 200"><use href="#s-door"/></svg></div>
+<div class="foot"><span>谁杀了祥林嫂 · 四份证词</span><span class="pn">03 / 08</span></div>
+</section>
+
+<section class="slide">
+<div class="frame"></div><div class="tag">证词一</div>
+<div class="copy">
+<h1>鲁镇：闲话先到</h1>
+<p class="sub">闲话先把她讲成「不祥」</p>
+<div class="points"><p>流言完成议程设置，众人记住的只剩那句判词。</p><p>反复转述，细节被磨平。</p><p>标签先于了解进入公共记忆。</p></div>
+<div class="verdict">不干不净</div>
+</div>
+<div class="quote"><p>镇上的人们也仍然叫她祥林嫂，但音调和先前很不同；也还和她讲话，但笑容却冷冷的了。</p><cite>《祝福》 · 鲁迅</cite></div>
+<div class="spot" style="right:8%;top:22%;width:35%"><svg viewBox="0 0 200 200"><use href="#s-magpie"/></svg></div>
+<div class="foot"><span>谁杀了祥林嫂 · 四份证词</span><span class="pn">04 / 08</span></div>
+</section>
+
+<section class="slide">
+<div class="frame"></div><div class="tag">证词二</div>
+<div class="copy">
+<h1>柳妈：恐惧转交</h1>
+<p class="sub">一句恐吓，把恐惧交到她手上</p>
+<div class="points"><p>人际传播把外部规训送进个人心里。</p><p>框架植入，来世成了唯一解释。</p><p>恐惧由熟人转交，接受度最高。</p></div>
+<div class="verdict">阴司去</div>
+</div>
+<div class="quote"><p>“你想，你将来到阴司去，那两个死鬼的男人还要争，你给了谁好呢？”</p><cite>《祝福》 · 鲁迅</cite></div>
+<div class="spot" style="right:9%;top:20%;width:34%"><svg viewBox="0 0 200 200"><use href="#s-censer"/></svg></div>
+<div class="foot"><span>谁杀了祥林嫂 · 四份证词</span><span class="pn">05 / 08</span></div>
+</section>
+
+<section class="slide">
+<div class="frame"></div><div class="tag">证词三</div>
+<div class="copy">
+<h1>四婶：一句话结案</h1>
+<p class="sub">你放着罢，一句话完成判决</p>
+<div class="points"><p>把关人一句话取消参与资格。</p><p>从劳力变成忌讳。</p><p>标签化之后，解释的机会一并收回。</p></div>
+<div class="verdict">你放着罢</div>
+</div>
+<div class="quote"><p>“你放着罢，祥林嫂！”四婶慌忙大声说。她像是受了炮烙似的缩手，脸色同时变作灰黑。</p><cite>《祝福》 · 鲁迅</cite></div>
+<div class="spot" style="right:8%;top:21%;width:36%"><svg viewBox="0 0 200 200"><use href="#s-threshold"/></svg></div>
+<div class="foot"><span>谁杀了祥林嫂 · 四份证词</span><span class="pn">06 / 08</span></div>
+</section>
+
+<section class="slide">
+<div class="frame"></div><div class="tag">证词四</div>
+<div class="copy">
+<h1>我：说不清</h1>
+<p class="sub">说不清，于是谁都不必负责</p>
+<div class="points"><p>信源回避让追问停在半路。</p><p>含糊成了出口。</p><p>叙述者掌握记录权，却交出判断。</p></div>
+<div class="verdict">说不清</div>
+</div>
+<div class="quote"><p>“那是，……实在，我说不清……。其实，究竟有没有魂灵，我也说不清。”</p><cite>《祝福》 · 鲁迅</cite></div>
+<div class="spot" style="right:9%;top:20%;width:33%"><svg viewBox="0 0 200 200"><use href="#s-pen"/></svg></div>
+<div class="foot"><span>谁杀了祥林嫂 · 四份证词</span><span class="pn">07 / 08</span></div>
+</section>
+
+<section class="slide">
+<div class="frame"></div><div class="tag">结论</div>
+<div class="copy">
+<h1 class="big">被告席空着</h1>
+<p class="sub">凶手是整套传播机制</p>
+<div class="points"><p>层层转述，逐次定调。</p><p>把关之后，追问停止。</p><p>下次读旧闻，先问谁在转述。</p></div>
+<div class="verdict">谁在转述</div>
+</div>
+<div class="quote"><p>只觉得天地圣众歆享了牲醴和香烟，都醉醺醺的在空中蹒跚，预备给鲁镇的人们以无限的幸福。</p><cite>《祝福》 · 鲁迅</cite></div>
+<div class="spot" style="right:8%;top:17%;width:39%"><svg viewBox="0 0 200 200"><use href="#s-chair"/></svg></div>
+<div class="foot"><span>谁杀了祥林嫂 · 四份证词</span><span class="pn">08 / 08</span></div>
+</section>
+
+<div class="bar" id="bar"></div>
+</div>
+</div>
+
+<script>
+var slides=[].slice.call(document.querySelectorAll('.slide'));
+var bar=document.getElementById('bar');
+var stage=document.getElementById('stage');
+var i=0;
+function go(n){
+  i=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach(function(s,k){s.classList.toggle('on',k===i);});
+  bar.style.width=((i+1)/slides.length*100)+'%';
+}
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'||e.key==='Enter'){go(i+1);e.preventDefault();}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='Backspace'){go(i-1);e.preventDefault();}
+  else if(e.key==='Home'){go(0);}
+  else if(e.key==='End'){go(slides.length-1);}
+  else if(e.key==='f'||e.key==='F'){if(document.fullscreenElement){document.exitFullscreen();}else{stage.requestFullscreen&&stage.requestFullscreen();}}
+});
+stage.addEventListener('click',function(e){
+  var r=stage.getBoundingClientRect();
+  go(e.clientX<r.left+r.width/2?i-1:i+1);
+});
+var lock=false;
+stage.addEventListener('wheel',function(e){
+  if(lock)return;lock=true;
+  go(e.deltaY>0?i+1:i-1);
+  setTimeout(function(){lock=false;},700);
+},{passive:true});
+var q=new URLSearchParams(location.search).get('p');
+go(q&&!isNaN(parseInt(q,10))?parseInt(q,10)-1:0);
+</script>
+</body>
+</html>
